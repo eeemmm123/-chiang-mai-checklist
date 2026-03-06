@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>清邁搬家清單 🌴</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Noto Sans TC', 'PingFang TC', sans-serif;
+      padding: 24px 16px;
+      color: #fff;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    .header { margin-bottom: 28px; }
+    .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .header-top h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .header-top p { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+    .progress-bar-bg { margin-top: 20px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; height: 8px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #FF6B35, #E91E8C); border-radius: 100px; transition: width 0.4s ease; }
+    .progress-text { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.45); }
+    .filters { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .filter-btn { padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; background: transparent; color: rgba(255,255,255,0.4); font-family: inherit; }
+    .filter-btn.active { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .categories { display: flex; flex-direction: column; gap: 12px; }
+    .category { background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; }
+    .cat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; cursor: pointer; background: rgba(255,255,255,0.02); transition: background 0.15s; user-select: none; }
+    .cat-header:hover { background: rgba(255,255,255,0.05); }
+    .cat-header-left { display: flex; align-items: center; gap: 10px; }
+    .cat-label { font-size: 15px; font-weight: 600; }
+    .cat-count { border-radius: 100px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+    .cat-arrow { color: rgba(255,255,255,0.3); font-size: 12px; transition: transform 0.2s; }
+    .cat-body { display: none; }
+    .cat-body.open { display: block; }
+    .item-row { display: flex; align-items: center; gap: 12px; padding: 11px 18px; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.04); transition: background 0.15s; }
+    .item-row:hover { background: rgba(255,255,255,0.06); }
+    .checkbox { width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 11px; }
+    .checkbox.checked { border: none; }
+    .item-text { flex: 1; min-width: 0; }
+    .item-name { font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .item-name.done { text-decoration: line-through; color: rgba(255,255,255,0.3); }
+    .item-note { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+    .remove-btn { opacity: 0; background: rgba(255,80,80,0.15); border: none; color: #ff6b6b; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 11px; transition: opacity 0.2s; font-family: inherit; }
+    .item-row:hover .remove-btn { opacity: 1; }
+    .add-item-area { padding: 10px 18px 14px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-item-area input { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 7px 12px; color: #fff; font-size: 13px; font-family: inherit; }
+    .add-item-area input::placeholder { color: rgba(255,255,255,0.3); }
+    .add-item-area input:focus { outline: none; border-color: rgba(255,255,255,0.25); }
+    .input-name { flex: 1; min-width: 120px; }
+    .input-note { width: 130px; }
+    .btn-add { border: none; border-radius: 8px; padding: 7px 14px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit; }
+    .btn-add:hover { opacity: 0.85; transform: scale(0.98); }
+    .empty-msg { padding: 12px 18px; font-size: 13px; color: rgba(255,255,255,0.25); font-style: italic; }
+    .add-cat-btn { background: transparent; border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 14px; color: rgba(255,255,255,0.3); font-size: 13px; cursor: pointer; transition: all 0.2s; width: 100%; font-family: inherit; }
+    .add-cat-btn:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.6); }
+    .add-cat-form { background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.15); padding: 14px 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-cat-form input { flex: 1; min-width: 150px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 14px; font-family: inherit; }
+    .add-cat-form input::placeholder { color: rgba(255,255,255,0.3); }
+    .add-cat-form input:focus { outline: none; }
+    .btn-cancel { background: rgba(255,255,255,0.08); border: none; border-radius: 8px; padding: 8px 12px; color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; font-family: inherit; }
+    .footer-tip { text-align: center; font-size: 12px; color: rgba(255,255,255,0.2); margin-top: 24px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <span style="font-size:32px">🌴</span>
+      <div>
+        <h1>清邁搬家清單</h1>
+        <p>寧曼路地區 · 長住準備</p>
+      </div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-text">
+      <span id="progressText">已準備 0 / 0 項</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all')">全部</button>
+      <button class="filter-btn" onclick="setFilter('todo')">未完成</button>
+      <button class="filter-btn" onclick="setFilter('done')">已完成</button>
+    </div>
+  </div>
+
+  <div class="categories" id="categoriesContainer"></div>
+
+  <div id="addCatSection" style="margin-top:12px">
+    <button class="add-cat-btn" onclick="showAddCatForm()">＋ 新增分類</button>
+  </div>
+
+  <div class="footer-tip">點擊項目打勾 · 滑鼠移上去可刪除 · 每個分類都可以自行新增項目</div>
+</div>
+
+<script>
+const COLORS = ["#FF6B35","#E91E8C","#00BCD4","#8BC34A","#FFC107","#9C27B0","#FF5252","#2196F3"];
+let nextId = 200;
+let currentFilter = 'all';
+
+let categories = [
+  { id:"appliances", label:"🔌 家電用品", color:"#FF6B35", items:[
+    { id:1, name:"電飯鍋", note:"台灣品質較好", checked:false },
+    { id:2, name:"電磁爐 / 小電鍋", note:"自煮台式料理必備", checked:false },
+    { id:3, name:"雙電壓吹風機", note:"泰國220V，需確認雙電壓", checked:false },
+    { id:4, name:"轉接插頭（圓孔兩腳）", note:"台灣扁腳需轉接", checked:false },
+    { id:5, name:"變壓器", note:"非雙電壓電器必備", checked:false },
+  ]},
+  { id:"personal", label:"🧴 個人用品", color:"#E91E8C", items:[
+    { id:10, name:"慣用保養品 / 防曬", note:"台灣品牌當地難找", checked:false },
+    { id:11, name:"電動牙刷備用刷頭", note:"特定型號買不到", checked:false },
+    { id:12, name:"衛生棉 / 衛生用品", note:"泰國選擇少，先備幾個月", checked:false },
+    { id:13, name:"中文書 / 閱讀資源", note:"實體中文書難找", checked:false },
+    { id:14, name:"薄外套 2-3件", note:"清邁冬天（11-2月）會涼", checked:false },
+  ]},
+  { id:"medicine", label:"💊 藥品", color:"#00BCD4", items:[
+    { id:20, name:"常備藥（過敏、胃藥、感冒藥）", note:"台灣藥品較熟悉", checked:false },
+    { id:21, name:"慢性病藥（足夠份量）", note:"先確認當地取得方式", checked:false },
+    { id:22, name:"蚊蟲叮咬藥膏", note:"清邁蚊子多", checked:false },
+  ]},
+  { id:"seasoning", label:"🧂 調味料", color:"#8BC34A", items:[
+    { id:30, name:"豆瓣醬 / 甜麵醬 / 沙茶醬", note:"泰國超市幾乎沒有", checked:false },
+    { id:31, name:"台式滷包", note:"滷肉必備，找不到", checked:false },
+    { id:32, name:"烏醋 / 白醋", note:"泰國醋類很少", checked:false },
+    { id:33, name:"米酒（料理用）", note:"泰國不好找", checked:false },
+    { id:34, name:"台式辣椒醬", note:"泰國辣椒醬口味完全不同", checked:false },
+    { id:35, name:"醬油", note:"泰國有但偏甜", checked:false },
+  ]},
+  { id:"food", label:"🍜 食品", color:"#FFC107", items:[
+    { id:40, name:"台灣泡麵（統一、維力等）", note:"泰國口味完全不同", checked:false },
+    { id:41, name:"肉燥罐頭 / 豬肉鬆", note:"長期保存又療癒", checked:false },
+    { id:42, name:"乾燥香菇 / 木耳", note:"泰國找得到但貴", checked:false },
+  ]},
+  { id:"nimman", label:"📍 寧曼路附近可買到", color:"#9C27B0", items:[
+    { id:50, name:"Rimping Supermarket 進口食材", note:"部分台灣食材，價格較高", checked:false },
+    { id:51, name:"Lotus's / Big C 鍋碗瓢盆", note:"便宜，不用從台灣帶", checked:false },
+    { id:52, name:"洗衣精 / 清潔用品", note:"泰國非常便宜", checked:false },
+    { id:53, name:"風扇 / 電風扇", note:"當地買便宜又好", checked:false },
+    { id:54, name:"收納盒 / 衣架", note:"Daiso泰國也有", checked:false },
+  ]},
+];
+
+const expanded = {};
+categories.forEach(c => expanded[c.id] = true);
+
+function save() {
+  try { localStorage.setItem('cmChecklist', JSON.stringify(categories)); } catch(e){}
+}
+function load() {
+  try {
+    const d = localStorage.getItem('cmChecklist');
+    if (d) categories = JSON.parse(d);
+  } catch(e){}
+}
+
+function updateProgress() {
+  const all = categories.flatMap(c => c.items);
+  const total = all.length;
+  const checked = all.filter(i => i.checked).length;
+  const pct = total === 0 ? 0 : Math.round(checked/total*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `已準備 ${checked} / ${total} 項`;
+  const pctEl = document.getElementById('progressPct');
+  pctEl.textContent = pct === 100 ? '✅ 全部完成！' : pct + '%';
+  pctEl.style.color = pct === 100 ? '#8BC34A' : 'rgba(255,255,255,0.45)';
+  pctEl.style.fontWeight = pct === 100 ? '700' : '400';
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  render();
+}
+
+function toggleItem(catId, itemId) {
+  const cat = categories.find(c => c.id === catId);
+  const item = cat.items.find(i => i.id === itemId);
+  item.checked = !item.checked;
+  save();
+  render();
+}
+
+function removeItem(catId, itemId) {
+  const cat = categories.find(c => c.id === catId);
+  cat.items = cat.items.filter(i => i.id !== itemId);
+  save();
+  render();
+}
+
+function addItem(catId) {
+  const nameEl = document.getElementById(`name_${catId}`);
+  const noteEl = document.getElementById(`note_${catId}`);
+  const name = nameEl.value.trim();
+  if (!name) return;
+  const cat = categories.find(c => c.id === catId);
+  cat.items.push({ id: nextId++, name, note: noteEl.value.trim(), checked: false });
+  save();
+  render();
+  // re-focus
+  setTimeout(() => {
+    const el = document.getElementById(`name_${catId}`);
+    if (el) el.focus();
+  }, 50);
+}
+
+function toggleCat(catId) {
+  expanded[catId] = !expanded[catId];
+  render();
+}
+
+function showAddCatForm() {
+  const sec = document.getElementById('addCatSection');
+  sec.innerHTML = `
+    <div class="add-cat-form">
+      <input id="newCatInput" placeholder="新分類名稱" onkeydown="if(event.key==='Enter')submitAddCat()" autofocus />
+      <button class="btn-add" style="background:#FF6B35" onclick="submitAddCat()">建立</button>
+      <button class="btn-cancel" onclick="cancelAddCat()">取消</button>
+    </div>`;
+  document.getElementById('newCatInput').focus();
+}
+
+function submitAddCat() {
+  const name = document.getElementById('newCatInput').value.trim();
+  if (!name) return;
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const newCat = { id: `cat_${Date.now()}`, label: `📦 ${name}`, color, items: [] };
+  categories.push(newCat);
+  expanded[newCat.id] = true;
+  save();
+  render();
+  cancelAddCat();
+}
+
+function cancelAddCat() {
+  document.getElementById('addCatSection').innerHTML = `<button class="add-cat-btn" onclick="showAddCatForm()">＋ 新增分類</button>`;
+}
+
+function render() {
+  updateProgress();
+  const container = document.getElementById('categoriesContainer');
+  container.innerHTML = '';
+
+  categories.forEach(cat => {
+    const filteredItems = cat.items.filter(item => {
+      if (currentFilter === 'done') return item.checked;
+      if (currentFilter === 'todo') return !item.checked;
+      return true;
+    });
+
+    const isOpen = expanded[cat.id] !== false;
+    const catChecked = cat.items.filter(i => i.checked).length;
+    const catTotal = cat.items.length;
+
+    const div = document.createElement('div');
+    div.className = 'category';
+
+    let itemsHTML = '';
+    if (filteredItems.length === 0) {
+      const msg = currentFilter === 'done' ? '還沒有勾選的項目' : currentFilter === 'todo' ? '所有項目已完成 🎉' : '還沒有項目，新增一個吧';
+      itemsHTML = `<div class="empty-msg">${msg}</div>`;
+    } else {
+      filteredItems.forEach(item => {
+        itemsHTML += `
+          <div class="item-row" onclick="toggleItem('${cat.id}', ${item.id})">
+            <div class="checkbox ${item.checked ? 'checked' : ''}" style="${item.checked ? `background:${cat.color}` : ''}">
+              ${item.checked ? '✓' : ''}
+            </div>
+            <div class="item-text">
+              <div class="item-name ${item.checked ? 'done' : ''}">${item.name}</div>
+              ${item.note ? `<div class="item-note">${item.note}</div>` : ''}
+            </div>
+            <button class="remove-btn" onclick="event.stopPropagation();removeItem('${cat.id}',${item.id})">✕</button>
+          </div>`;
+      });
+    }
+
+    div.innerHTML = `
+      <div class="cat-header" onclick="toggleCat('${cat.id}')" style="border-left: 4px solid ${cat.color}">
+        <div class="cat-header-left">
+          <span class="cat-label">${cat.label}</span>
+          <span class="cat-count" style="background:${cat.color}30;color:${cat.color}">${catChecked}/${catTotal}</span>
+        </div>
+        <span class="cat-arrow" style="transform:${isOpen ? 'rotate(0)' : 'rotate(-90deg)'}">▼</span>
+      </div>
+      <div class="cat-body ${isOpen ? 'open' : ''}">
+        ${itemsHTML}
+        <div class="add-item-area">
+          <input class="input-name" id="name_${cat.id}" placeholder="＋ 新增項目"
+            onkeydown="if(event.key==='Enter')addItem('${cat.id}')" />
+          <input class="input-note" id="note_${cat.id}" placeholder="備註（選填）"
+            onkeydown="if(event.key==='Enter')addItem('${cat.id}')" />
+          <button class="btn-add" style="background:${cat.color}" onclick="addItem('${cat.id}')">新增</button>
+        </div>
+      </div>`;
+
+    container.appendChild(div);
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>
